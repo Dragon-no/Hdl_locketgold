@@ -10,17 +10,17 @@
 #Shadowrocket Configuration - All IN ONE
 
 [Rule]
-AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP)),REJECT
-AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,UDP)),REJECT
-
+AND,((DOMAIN,api.locketcamera.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,us-central1-locket-4252a.cloudfunctions.net),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,firebaseremoteconfig.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 [Header Rewrite]
 ^https?://api.revenuecat.com/.+/(receipts$|subscribers/?(.*?)*$) header-del x-revenuecat-etag
 ^https?://api.revenuecat.com/.+/(receipts$|subscribers/?(.*?)*$) header-del X-RevenueCat-ETag
 http-request ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/user-customization-service\/v1\/customize$ header-del if-none-match
 
 [Url Rewrite]
-# Chặn quảng cáo Google Video
-^https?:\/\/[\w-]+\.googlevideo\.com\/(?!(dclk_video_ads|videoplayback\?)).+&oad _ reject-200
+# [URL Rewrite]
+^https:\/\/api\.locketcamera\.com\/generateFilteredImage 'https://locket.dinhduyvinh.tech/generateFilteredImage' 307
 
 # YouTube Ads
 ^https?:\/\/(www|s)\.youtube\.com\/api\/stats\/ads _ reject-200
@@ -103,9 +103,10 @@ BeautyPlus = type=http-response, pattern=https:\/\/(api\.mr\.pixocial\.com\/v1\/
 
 #LocketGold
 #hostname = api.revenuecat.com, firebaseremoteconfig.googleapis.com
-revenuecat = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^/]+$), script-path=https://raw.githubusercontent.com/duyvinh09/Module_IOS/refs/heads/main/js/Locket_DuyVinh09.js, requires-body=true, max-size=-1, timeout=60
-deleteHeader = type=http-request, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers), script-path=https://raw.githubusercontent.com/duyvinh09/Module_IOS/refs/heads/main/js/deleteHeader.js, timeout=60
-locket_rc = type=http-response, pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/.+, script-path= https://raw.githubusercontent.com/Dragon-no/All-In-Hehe/main/Locket_Unlocked.js, requires-body=true, max-size=-1, timeout=60
+revenuecat = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers), script-path=https://locket.dinhduyvinh.tech/js/Locket_Duyvinh09.js, requires-body=true, max-size=-1, timeout=60
+deleteHeader = type=http-request, pattern=^https:\/\/(api\.revenuecat\.com|firebaseremoteconfig\.googleapis\.com)\/.+, script-path=https://locket.dinhduyvinh.tech/js/deleteHeader.js, timeout=60
+locket_rc = type=http-response, pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/.+, script-path=https://locket.dinhduyvinh.tech/js/Locket_Unlocked.js, requires-body=true, max-size=-1, timeout=60
+locket_filters = type=http-request, pattern=^https:\/\/(api\.locketcamera\.com|us-central1-locket-4252a\.cloudfunctions\.net)\/(?:[^?#]*\/)?generateFilteredImage(?:\?.*)?$, script-path=https://locket.dinhduyvinh.tech/js/Locket_Filters.js, requires-body=true, max-size=-1, timeout=120
 #************************************#
 
 #RevenueCatVip
@@ -133,4 +134,8 @@ Meitu = type=http-response,pattern=^https?:\/\/(h5|api)\.xiuxiu\.meitu\.com\/v\d
 ^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&oad data-type=text data="" status-code=200
 
 [MITM]
-hostname = %APPEND%, *.googlevideo.com, youtubei.googleapis.com, www.youtube.com, s.youtube.com, -redirector*.googlevideo.com, premium*.truecaller.com, sub.store, api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.rc-backup.com, buy.itunes.apple.com, spclient.wg.spotify.com, *spclient.spotify.com, api-mobile.soundcloud.com, api.picsart.com, us-central1-alight-creative.cloudfunctions.net, api-sub.meitu.com, photos.adobe.io, , ap*.intsig.net, api-account.kinemasters.com, api.mr.pixocial.com, newbeee-api.beautyplus.com, user-snow-api.snow.me, h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com
+h2 = true
+ca-passphrase = GANgusJl
+ca-p12 = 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
+enable = true
+hostname = %APPEND% api.locketcamera.com, firebaseremoteconfig.googleapis.com, api.revenuecat.com
